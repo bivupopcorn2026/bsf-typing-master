@@ -1,0 +1,1974 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Typing Master - Offline Windows Edition (BSF HCM Exam)</title>
+<style>
+  :root {
+    --win-bg: #f0f2f5;
+    --win-sidebar: #e3e7ed;
+    --win-border: #c5ccd6;
+    --win-header: #003366;
+    --win-accent: #005a9e;
+    --win-accent-hover: #004578;
+    --card-bg: #ffffff;
+    --input-bg: #fcfdff;
+    --pane-header-bg: #eef1f5;
+    --text-main: #1e242b;
+    --text-muted: #576371;
+    --correct-bg: #dff6dd;
+    --correct-text: #107c10;
+    --error-bg: #fde7e9;
+    --error-text: #d13438;
+    --active-word: #fff4ce;
+    --active-border: #d97706;
+    --sub-card-bg: #f4f7fb;
+    --sub-card-border: #d5dfec;
+  }
+
+  body.dark-mode {
+    --win-bg: #12151a;
+    --win-sidebar: #181c23;
+    --win-border: #2c3340;
+    --win-header: #66b2ff;
+    --win-accent: #2b88d8;
+    --win-accent-hover: #1b6cb3;
+    --card-bg: #1e232c;
+    --input-bg: #171b22;
+    --pane-header-bg: #252b36;
+    --text-main: #e6eaf0;
+    --text-muted: #9aa5b4;
+    --correct-bg: rgba(16, 124, 16, 0.25);
+    --correct-text: #6ccb5f;
+    --error-bg: rgba(209, 52, 56, 0.28);
+    --error-text: #ff7b7e;
+    --active-word: rgba(255, 185, 0, 0.22);
+    --active-border: #ffb900;
+    --sub-card-bg: #242a35;
+    --sub-card-border: #333b4a;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+  }
+
+  body {
+    background-color: var(--win-bg);
+    color: var(--text-main);
+    height: 100vh;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    user-select: none;
+  }
+
+  /* Title Bar */
+  .title-bar {
+    background: linear-gradient(90deg, #002855 0%, #004b8d 100%);
+    color: #ffffff;
+    padding: 7px 16px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    border-bottom: 1px solid #001f42;
+    font-size: 13px;
+  }
+
+  .title-bar-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+
+  .title-bar-center {
+    text-align: center;
+    font-weight: 700;
+    font-size: 13px;
+    color: #ffd666;
+    letter-spacing: 0.5px;
+    padding: 2px 12px;
+    border-radius: 3px;
+    background: rgba(255, 255, 255, 0.1);
+    border: 1px solid rgba(255, 214, 102, 0.35);
+  }
+
+  .win-badge {
+    background: #ffb900;
+    color: #111;
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 6px;
+    border-radius: 2px;
+    text-transform: uppercase;
+  }
+
+  .title-bar-right {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 14px;
+    font-size: 12px;
+  }
+
+  /* Main 1:3 Split Layout */
+  .app-container {
+    display: grid;
+    grid-template-columns: 1fr 3fr;
+    flex: 1;
+    height: calc(100vh - 36px);
+    overflow: hidden;
+  }
+
+  /* Left Panel (1 Part): Rules & Controls */
+  .left-panel {
+    background-color: var(--win-sidebar);
+    border-right: 1px solid var(--win-border);
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    overflow-y: auto;
+  }
+
+  .win-group {
+    background: var(--card-bg);
+    border: 1px solid var(--win-border);
+    border-radius: 4px;
+    padding: 9px;
+  }
+
+  .win-group-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--win-header);
+    border-bottom: 1px solid var(--win-border);
+    padding-bottom: 4px;
+    margin-bottom: 7px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .control-row {
+    margin-bottom: 7px;
+  }
+  .control-row:last-child {
+    margin-bottom: 0;
+  }
+
+  label {
+    display: block;
+    font-size: 11.5px;
+    font-weight: 600;
+    margin-bottom: 4px;
+    color: var(--text-main);
+  }
+
+  .btn-group {
+    display: flex;
+    gap: 4px;
+  }
+
+  .btn-choice {
+    flex: 1;
+    padding: 5px 4px;
+    font-size: 11.5px;
+    font-weight: 600;
+    border: 1px solid var(--win-border);
+    background: var(--input-bg);
+    color: var(--text-main);
+    border-radius: 3px;
+    cursor: pointer;
+  }
+
+  .btn-choice:hover {
+    border-color: var(--win-accent);
+  }
+
+  .btn-choice.active {
+    background: var(--win-accent);
+    color: #fff;
+    border-color: var(--win-accent);
+  }
+
+  .toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 3px 0;
+    font-size: 12px;
+  }
+
+  .toggle-switch {
+    position: relative;
+    display: inline-block;
+    width: 36px;
+    height: 19px;
+  }
+
+  .toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+  }
+
+  .slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background-color: #8c96a4;
+    border-radius: 20px;
+  }
+
+  .slider:before {
+    position: absolute;
+    content: "";
+    height: 13px;
+    width: 13px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    border-radius: 50%;
+  }
+
+  input:checked + .slider {
+    background-color: var(--win-accent);
+  }
+
+  input:checked + .slider:before {
+    transform: translateX(17px);
+  }
+
+  textarea.custom-text-input {
+    width: 100%;
+    height: 75px;
+    resize: vertical;
+    padding: 6px;
+    font-size: 12px;
+    border: 1px solid var(--win-border);
+    border-radius: 3px;
+    background: var(--input-bg);
+    color: var(--text-main);
+    font-family: Consolas, "Courier New", monospace;
+    line-height: 1.4;
+  }
+
+  textarea.custom-text-input:focus {
+    outline: 1px solid var(--win-accent);
+  }
+
+  .action-btn {
+    width: 100%;
+    padding: 7px;
+    font-size: 11.5px;
+    font-weight: 700;
+    border: none;
+    border-radius: 3px;
+    cursor: pointer;
+    margin-top: 5px;
+  }
+
+  .btn-primary {
+    background: var(--win-accent);
+    color: #fff;
+  }
+  .btn-primary:hover {
+    background: var(--win-accent-hover);
+  }
+
+  .btn-danger {
+    background: #d13438;
+    color: #fff;
+  }
+  .btn-danger:hover {
+    background: #a4262c;
+  }
+
+  .btn-secondary {
+    background: var(--pane-header-bg);
+    color: var(--text-main);
+    border: 1px solid var(--win-border);
+  }
+  .btn-secondary:hover {
+    border-color: var(--win-accent);
+  }
+
+  .rule-note {
+    font-size: 11px;
+    color: var(--text-muted);
+    background: var(--sub-card-bg);
+    padding: 6px;
+    border-left: 3px solid var(--win-accent);
+    line-height: 1.35;
+  }
+
+
+  .mini-header-btn {
+    font-size: 10px;
+    font-weight: 700;
+    padding: 2px 7px;
+    border-radius: 3px;
+    cursor: pointer;
+    border: 1px solid var(--win-border);
+    background: var(--pane-header-bg);
+    color: var(--text-main);
+  }
+  .mini-header-btn:hover {
+    border-color: var(--win-accent);
+  }
+  .mini-header-btn.save-btn {
+    background: var(--win-accent);
+    color: #fff;
+    border-color: var(--win-accent);
+  }
+  .mini-header-btn.save-btn:hover {
+    background: var(--win-accent-hover);
+  }
+  .mini-header-btn.clear-btn {
+    background: #d13438;
+    color: #fff;
+    border-color: #d13438;
+  }
+  .mini-header-btn.clear-btn:hover {
+    background: #a4262c;
+  }
+
+  .saved-passages-box {
+    margin-top: 7px;
+    border-top: 1px solid var(--win-border);
+    padding-top: 6px;
+  }
+  .saved-passages-header {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--win-header);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 4px;
+  }
+  .saved-passages-list {
+    max-height: 115px;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+  }
+  .saved-passage-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    background: var(--sub-card-bg);
+    border: 1px solid var(--sub-card-border);
+    border-radius: 3px;
+    padding: 4px 6px;
+    font-size: 11px;
+  }
+  .saved-passage-title {
+    flex: 1;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    cursor: pointer;
+    color: var(--text-main);
+    font-weight: 600;
+  }
+  .saved-passage-title:hover {
+    color: var(--win-accent);
+    text-decoration: underline;
+  }
+  .saved-passage-del {
+    background: none;
+    border: none;
+    color: #d13438;
+    font-weight: 700;
+    cursor: pointer;
+    font-size: 12px;
+    padding: 0 3px;
+    line-height: 1;
+  }
+
+  /* Right Panel (3 Parts): Typing Arena */
+  .right-panel {
+    display: flex;
+    flex-direction: column;
+    padding: 12px;
+    gap: 10px;
+    overflow: hidden;
+    background: var(--win-bg);
+  }
+
+  /* Top Live Stats Bar */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 10px;
+    background: var(--card-bg);
+    border: 1px solid var(--win-border);
+    border-radius: 4px;
+    padding: 8px 14px;
+  }
+
+  .stat-box {
+    display: flex;
+    flex-direction: column;
+    border-right: 1px solid var(--win-border);
+    padding-right: 8px;
+  }
+  .stat-box:last-child {
+    border-right: none;
+  }
+
+  .stat-label {
+    font-size: 10.5px;
+    text-transform: uppercase;
+    color: var(--text-muted);
+    font-weight: 600;
+  }
+
+  .stat-value {
+    font-size: 19px;
+    font-weight: 700;
+    color: var(--win-header);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .stat-value.timer {
+    color: #d13438;
+  }
+
+  .stat-sub {
+    font-size: 10px;
+    color: var(--text-muted);
+  }
+
+  /* Progress Bar */
+  .progress-track {
+    width: 100%;
+    height: 6px;
+    background: var(--win-border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    background: var(--win-accent);
+  }
+
+  /* Split Upper Reference Text & Lower Typing Box */
+  .typing-workspace {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+    gap: 10px;
+    min-height: 0;
+  }
+
+  .pane-card {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--card-bg);
+    border: 1px solid var(--win-border);
+    border-radius: 4px;
+    overflow: hidden;
+  }
+
+  /* Hide Upper Screen Passage when Upper Passage Switch is OFF */
+  .typing-workspace.hide-upper #upperPaneCard {
+    display: none;
+  }
+
+  .paper-mode-banner {
+    display: none;
+    background: #fff4ce;
+    color: #5c3c00;
+    border: 1px solid #d97706;
+    border-radius: 4px;
+    padding: 8px 14px;
+    font-size: 12.5px;
+    font-weight: 600;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+  }
+
+  body.dark-mode .paper-mode-banner {
+    background: rgba(255, 185, 0, 0.16);
+    color: #ffd666;
+    border-color: #ffb900;
+  }
+
+  .typing-workspace.paper-mode .paper-mode-banner {
+    display: flex;
+  }
+
+  .banner-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+  }
+
+  .banner-switch-pill {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    background: rgba(255, 255, 255, 0.65);
+    border: 1px solid #d97706;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11.5px;
+    font-weight: 700;
+  }
+
+  body.dark-mode .banner-switch-pill {
+    background: rgba(0, 0, 0, 0.35);
+    border-color: #ffb900;
+  }
+
+  .pane-header {
+    background: var(--pane-header-bg);
+    border-bottom: 1px solid var(--win-border);
+    padding: 6px 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--win-header);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .reference-box {
+    flex: 1;
+    padding: 14px 18px;
+    font-size: 18.5px;
+    line-height: 1.75;
+    font-family: "Consolas", "Courier New", monospace;
+    overflow-y: auto;
+    user-select: none;
+    background: var(--card-bg);
+    color: var(--text-main);
+    word-wrap: break-word;
+    contain: content;
+  }
+
+  .reference-box.no-scroll {
+    overflow-y: hidden !important;
+  }
+
+  /* Highlight Mode ON vs OFF */
+  .word-span {
+    padding: 1px 2px;
+    border-radius: 3px;
+    display: inline-block;
+    margin-right: 4px;
+  }
+
+  .highlight-on .word-current {
+    background-color: var(--active-word);
+    border-bottom: 2px solid var(--active-border);
+    font-weight: 700;
+  }
+
+  .highlight-on .word-correct {
+    color: var(--correct-text);
+    background-color: var(--correct-bg);
+  }
+
+  .highlight-on .word-wrong {
+    color: var(--error-text);
+    background-color: var(--error-bg);
+    text-decoration: underline;
+  }
+
+  .typing-area {
+    flex: 1;
+    width: 100%;
+    border: none;
+    resize: none;
+    padding: 14px 18px;
+    font-size: 18.5px;
+    line-height: 1.75;
+    font-family: "Consolas", "Courier New", monospace;
+    outline: none;
+    background: var(--input-bg);
+    color: var(--text-main);
+  }
+
+  .typing-area:disabled {
+    opacity: 0.7;
+    cursor: not-allowed;
+  }
+
+  /* Modal Overlay for Results, History, and A4 Preview */
+  .modal-backdrop {
+    position: fixed;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: rgba(0, 0, 0, 0.65);
+    display: none;
+    justify-content: center;
+    align-items: center;
+    z-index: 1000;
+  }
+
+  .modal-window {
+    background: var(--card-bg);
+    color: var(--text-main);
+    width: 820px;
+    max-width: 95vw;
+    max-height: 92vh;
+    border: 1px solid var(--win-accent);
+    border-radius: 4px;
+    box-shadow: 0 12px 35px rgba(0,0,0,0.4);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+
+  .modal-header {
+    background: #003366;
+    color: #fff;
+    padding: 10px 16px;
+    font-weight: 600;
+    font-size: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+
+  .modal-close {
+    background: none;
+    border: none;
+    color: #fff;
+    font-size: 20px;
+    cursor: pointer;
+    line-height: 1;
+  }
+
+  .modal-body {
+    padding: 16px;
+    overflow-y: auto;
+    font-size: 13px;
+    user-select: text;
+  }
+
+  .result-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 14px;
+  }
+
+  .res-card {
+    background: var(--sub-card-bg);
+    border: 1px solid var(--sub-card-border);
+    padding: 10px;
+    border-radius: 4px;
+    text-align: center;
+  }
+
+  .res-card .big {
+    font-size: 21px;
+    font-weight: 700;
+    color: var(--win-header);
+  }
+
+  .res-card .lbl {
+    font-size: 11px;
+    color: var(--text-muted);
+    margin-top: 2px;
+  }
+
+  .verdict-banner {
+    padding: 10px 14px;
+    border-radius: 4px;
+    font-weight: 700;
+    text-align: center;
+    margin-bottom: 14px;
+    font-size: 14px;
+  }
+
+  .verdict-pass {
+    background: var(--correct-bg);
+    color: var(--correct-text);
+    border: 1px solid var(--correct-text);
+  }
+
+  .verdict-fail {
+    background: var(--error-bg);
+    color: var(--error-text);
+    border: 1px solid var(--error-text);
+  }
+
+  /* Key Mistake Breakdown Chips */
+  .key-mistake-section {
+    background: var(--sub-card-bg);
+    border: 1px solid var(--sub-card-border);
+    border-radius: 4px;
+    padding: 10px 12px;
+    margin-bottom: 14px;
+  }
+
+  .section-heading {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    color: var(--win-header);
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--win-border);
+    padding-bottom: 4px;
+  }
+
+  .key-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+
+  .key-chip {
+    background: var(--error-bg);
+    color: var(--error-text);
+    border: 1px solid var(--error-text);
+    padding: 4px 9px;
+    border-radius: 3px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* Full Typed Paragraph Review Box */
+  .review-paragraph-box {
+    background: var(--input-bg);
+    border: 1px solid var(--win-border);
+    border-radius: 4px;
+    padding: 12px 14px;
+    font-family: Consolas, "Courier New", monospace;
+    font-size: 14px;
+    line-height: 1.8;
+    max-height: 240px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+
+  .char-ok {
+    color: var(--correct-text);
+  }
+
+  .char-err {
+    background-color: var(--error-bg);
+    color: var(--error-text);
+    border-bottom: 2px solid var(--error-text);
+    font-weight: 700;
+    padding: 0 1px;
+    border-radius: 2px;
+  }
+
+  .char-missing {
+    background-color: rgba(255, 185, 0, 0.25);
+    color: #b27b00;
+    border-bottom: 2px dashed #b27b00;
+    padding: 0 2px;
+  }
+
+  table.history-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 12px;
+  }
+
+  table.history-table th, table.history-table td {
+    border: 1px solid var(--win-border);
+    padding: 7px 8px;
+    text-align: left;
+  }
+
+  table.history-table th {
+    background: var(--pane-header-bg);
+    color: var(--win-header);
+  }
+
+  .view-detail-btn {
+    background: var(--win-accent);
+    color: #fff;
+    border: none;
+    padding: 4px 8px;
+    border-radius: 3px;
+    font-size: 11px;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .view-detail-btn:hover {
+    background: var(--win-accent-hover);
+  }
+
+</style>
+</head>
+<body>
+
+  <!-- Title Bar -->
+  <div class="title-bar">
+    <div class="title-bar-left">
+      <span>TYPING MASTER - OFFLINE WINDOWS EDITION</span>
+      <span class="win-badge">BSF HCM Exam Standard</span>
+    </div>
+    <div class="title-bar-center">Developed by Bivu</div>
+    <div class="title-bar-right">
+      <span id="storageStatus">Local Browser Storage: Active</span>
+    </div>
+  </div>
+
+  <!-- 1:3 Split Screen -->
+  <div class="app-container">
+    
+    <!-- LEFT 1 PART: RULES & FUNCTIONS -->
+    <div class="left-panel">
+      
+      <!-- Duration -->
+      <div class="win-group">
+        <div class="win-group-title">1. Test Duration</div>
+        <div class="btn-group" id="durationGroup">
+          <button class="btn-choice" data-min="5">5 Min</button>
+          <button class="btn-choice active" data-min="10">10 Min (BSF)</button>
+          <button class="btn-choice" data-min="20">20 Min</button>
+        </div>
+      </div>
+
+      <!-- Exam & Display Rules -->
+      <div class="win-group">
+        <div class="win-group-title">2. Exam & Display Switches</div>
+        
+        <div class="toggle-row">
+          <span><strong>Paper-to-Screen Mode:</strong> <span id="paperModeLabel">OFF</span></span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="paperModeToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row" id="upperPassageSidebarRow" style="display:none; padding-left:10px; border-left:2px solid var(--active-border); margin:2px 0;">
+          <span><strong>Upper Passage:</strong> <span id="upperPassageSidebarLabel">OFF</span></span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="upperPassageSidebarToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <span><strong>Enter Key = Space:</strong> <span id="enterSpaceLabel">ON</span></span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="enterSpaceToggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <span><strong>Dark Mode:</strong> <span id="darkLabel">OFF</span></span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="darkModeToggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <span><strong>Highlight Mode:</strong> <span id="highlightLabel">ON</span></span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="highlightToggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <span><strong>Backspace Key:</strong> <span id="bsLabel">ON</span></span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="backspaceToggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-row">
+          <span><strong>Mouse Scroll:</strong> <span id="scrollLabel">ON</span></span>
+          <label class="toggle-switch">
+            <input type="checkbox" id="scrollToggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="control-row" style="margin-top: 6px;">
+          <label>Word Length Divisor (Chars/Word)</label>
+          <div class="btn-group" id="wordDivisorGroup">
+            <button class="btn-choice" data-div="3">3 Chars</button>
+            <button class="btn-choice active" data-div="5">5 Chars (Std)</button>
+            <button class="btn-choice" data-div="7">7 Chars</button>
+          </div>
+        </div>
+
+        <div class="rule-note" style="margin-top: 6px;">
+          <strong>BSF HCM Formula:</strong> 1 Word = <span id="noteDiv">5</span> Chars (with space) | Pass: <strong>35 WPM</strong> | 5% Error Exempt (10 words penalty/error above 5%).
+        </div>
+      </div>
+
+      <!-- Custom Text & A4 Print -->
+      <div class="win-group">
+        <div class="win-group-title">
+          <span>3. Custom Passage</span>
+          <div style="display:flex; gap:4px;">
+            <button id="clearCustomTextBtn" class="mini-header-btn clear-btn" title="Clear pasted text box">Reset</button>
+            <button id="saveTextBtn" class="mini-header-btn save-btn" title="Save passage to Saved Passages list for future use">Save Text</button>
+          </div>
+        </div>
+
+        <textarea id="customTextArea" class="custom-text-input" placeholder="Paste or type your practice passage here..."></textarea>
+        
+        <button class="btn-primary action-btn" id="loadCustomBtn">Load & Start Fresh Test</button>
+        <div style="display:flex; gap:5px;">
+          <button class="btn-secondary action-btn" id="resetTestBtn">Restart</button>
+          <button class="btn-danger action-btn" id="finishEarlyBtn">Submit Test</button>
+        </div>
+
+        <div class="saved-passages-box">
+          <div class="saved-passages-header">
+            <span>Saved Passages (<span id="savedPassageCount">0</span>)</span>
+            <span style="font-weight:400; font-size:9.5px; color:var(--text-muted);">Click to load</span>
+          </div>
+          <div class="saved-passages-list" id="savedPassagesList"></div>
+        </div>
+      </div>
+
+      <!-- Local History -->
+      <div class="win-group">
+        <div class="win-group-title">4. Local Browser History</div>
+        <div style="font-size: 11px; color: var(--text-muted); margin-bottom: 5px;">
+          Saved Tests: <strong id="savedCount">0</strong>
+        </div>
+        <button class="btn-secondary action-btn" id="openHistoryBtn" style="margin-top:0;">View Full History & Mistakes</button>
+      </div>
+
+    </div>
+
+    <!-- RIGHT 3 PARTS: TYPING WORKSPACE -->
+    <div class="right-panel">
+      
+      <!-- Live Metrics Header -->
+      <div class="stats-bar">
+        <div class="stat-box">
+          <span class="stat-label">Time Left</span>
+          <span class="stat-value timer" id="timerDisplay">10:00</span>
+          <span class="stat-sub">Auto-starts on first key</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Net WPM</span>
+          <span class="stat-value" id="netWpmDisplay">0</span>
+          <span class="stat-sub">Gross: <span id="grossWpmDisplay">0</span> WPM</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Accuracy</span>
+          <span class="stat-value" id="accuracyDisplay">100%</span>
+          <span class="stat-sub">BSF Max Error: 5%</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Errors</span>
+          <span class="stat-value" id="errorsDisplay">0</span>
+          <span class="stat-sub">Penalty: <span id="penaltyDisplay">0</span> words</span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Chars (w/ Space)</span>
+          <span class="stat-value" id="charsDisplay">0</span>
+          <span class="stat-sub">Target: <span id="targetCharsDisplay">0</span></span>
+        </div>
+        <div class="stat-box">
+          <span class="stat-label">Progress</span>
+          <span class="stat-value" id="progressDisplay">0%</span>
+          <span class="stat-sub">Words: <span id="wordCountDisplay">0/0</span></span>
+        </div>
+      </div>
+
+      <div class="progress-track">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+
+      <!-- Split Upper Reference & Lower Typing Input -->
+      <div class="typing-workspace" id="typingWorkspace">
+
+        <!-- Banner shown when Paper-to-Screen Mode is ON -->
+        <div class="paper-mode-banner">
+          <span id="paperBannerText">PAPER-TO-SCREEN MODE ACTIVE: Type from your printed A4 sheet (toggle Upper Passage anytime to check).</span>
+          <div class="banner-actions">
+            <div class="banner-switch-pill">
+              <span>Upper Passage: <strong id="upperPassageBannerLabel">OFF</strong></span>
+              <label class="toggle-switch">
+                <input type="checkbox" id="upperPassageBannerToggle">
+                <span class="slider"></span>
+              </label>
+            </div>
+          </div>
+        </div>
+        
+        <!-- UPPER PANE: REFERENCE TEXT -->
+        <div class="pane-card" id="upperPaneCard">
+          <div class="pane-header">
+            <span>UPPER PASSAGE (READ & TYPE BELOW)</span>
+            <div style="display:flex; align-items:center; gap:8px;">
+              <span id="paneRuleBadge">Highlight: ON | Backspace: ON | Enter=Space: ON | 5 Chars = 1 Word</span>
+              <button id="clearUpperPassageBtn" class="mini-header-btn clear-btn" title="Clean / Clear Upper Passage Area">Reset / Clean</button>
+            </div>
+          </div>
+          <div class="reference-box highlight-on" id="referenceBox"></div>
+        </div>
+
+        <!-- LOWER PANE: USER INPUT -->
+        <div class="pane-card">
+          <div class="pane-header">
+            <span>LOWER TYPING BOX (TYPE HERE)</span>
+            <span id="typingStatusBadge" style="color:var(--win-accent);">Ready — Start typing to begin timer</span>
+          </div>
+          <textarea class="typing-area" id="typingInput" placeholder="Click here and start typing from your printed A4 paper or the upper passage..." spellcheck="false" autocomplete="off" autocorrect="off" autocapitalize="off"></textarea>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Result & Detailed Mistake Modal -->
+  <div class="modal-backdrop" id="resultModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <span id="resultModalTitle">BSF HCM TYPING TEST RESULT & MISTAKE REPORT</span>
+        <button class="modal-close" onclick="closeModal('resultModal')">&times;</button>
+      </div>
+      <div class="modal-body" id="resultModalBody"></div>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div class="modal-backdrop" id="historyModal">
+    <div class="modal-window">
+      <div class="modal-header">
+        <span>LOCAL BROWSER PRACTICE HISTORY</span>
+        <button class="modal-close" onclick="closeModal('historyModal')">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+          <span>Click <strong>"View Full Mistake"</strong> on any test to inspect your full typed paragraph & exact wrong keys.</span>
+          <button class="btn-danger" style="padding:5px 10px; border:none; border-radius:3px; cursor:pointer; font-size:11px; font-weight:700;" id="clearHistoryBtn">Clear All History</button>
+        </div>
+        <div id="historyTableContainer"></div>
+      </div>
+    </div>
+  </div>
+
+<script>
+  const DEFAULT_PASSAGE = `The Border Security Force is the primary border guarding organization of India on its border with Pakistan and Bangladesh. It is one of the Central Armed Police Forces of India and was raised in the wake of the 1965 War on 1 December 1965 for ensuring the security of the borders of India and for matters connected therewith. Head Constable Ministerial personnel play a vital administrative role in maintaining official records, correspondence, pay accounts, and establishment duties across various headquarters and field formations. High typing speed with strict accuracy is mandatory for clerical efficiency in government service. Candidates must type carefully without relying heavily on the backspace key and maintain steady rhythm throughout the ten minute skill test.`;
+
+  // Storage Keys
+  const STORAGE_TEXT_KEY = 'bsf_typing_custom_text_v6';
+  const STORAGE_SAVED_PASSAGES_KEY = 'bsf_typing_saved_passages_v8';
+  const STORAGE_HISTORY_KEY = 'bsf_typing_history_v6';
+  const STORAGE_SETTINGS_KEY = 'bsf_typing_settings_v6';
+
+  // State
+  let durationMinutes = 10;
+  let timeLeftSeconds = 600;
+  let timerInterval = null;
+  let isRunning = false;
+  let isFinished = false;
+  let paperMode = false;
+  let showUpperInPaperMode = false;
+  let enterAsSpace = true;
+  let darkMode = false;
+  let highlightEnabled = true;
+  let backspaceEnabled = true;
+  let scrollEnabled = true;
+  let wordDivisor = 5;
+
+  // Performance-optimized cached arrays & DOM references
+  let referenceWords = [];
+  let referenceSpans = [];
+  let referenceFullString = '';
+  let lastRenderedCompletedCount = -1;
+  let lastScrolledWordIndex = -1;
+  let liveUpdateScheduled = false;
+
+  // DOM Elements
+  const typingWorkspace = document.getElementById('typingWorkspace');
+  const referenceBox = document.getElementById('referenceBox');
+  const typingInput = document.getElementById('typingInput');
+  const customTextArea = document.getElementById('customTextArea');
+  const timerDisplay = document.getElementById('timerDisplay');
+  const netWpmDisplay = document.getElementById('netWpmDisplay');
+  const grossWpmDisplay = document.getElementById('grossWpmDisplay');
+  const accuracyDisplay = document.getElementById('accuracyDisplay');
+  const errorsDisplay = document.getElementById('errorsDisplay');
+  const penaltyDisplay = document.getElementById('penaltyDisplay');
+  const charsDisplay = document.getElementById('charsDisplay');
+  const targetCharsDisplay = document.getElementById('targetCharsDisplay');
+  const progressDisplay = document.getElementById('progressDisplay');
+  const wordCountDisplay = document.getElementById('wordCountDisplay');
+  const progressBar = document.getElementById('progressBar');
+  const paneRuleBadge = document.getElementById('paneRuleBadge');
+  const typingStatusBadge = document.getElementById('typingStatusBadge');
+  const savedCount = document.getElementById('savedCount');
+
+  function init() {
+    loadSettings();
+    const savedText = localStorage.getItem(STORAGE_TEXT_KEY) || localStorage.getItem('bsf_typing_custom_text_v5') || localStorage.getItem('bsf_typing_custom_text_v4');
+    customTextArea.value = savedText ? savedText : DEFAULT_PASSAGE;
+    renderSavedPassages();
+    updateHistoryCount();
+    setupTest();
+  }
+
+  function loadSettings() {
+    try {
+      const s = JSON.parse(localStorage.getItem(STORAGE_SETTINGS_KEY) || localStorage.getItem('bsf_typing_settings_v5') || localStorage.getItem('bsf_typing_settings_v4'));
+      if (s) {
+        durationMinutes = s.durationMinutes || 10;
+        paperMode = s.paperMode !== undefined ? s.paperMode : false;
+        showUpperInPaperMode = s.showUpperInPaperMode !== undefined ? s.showUpperInPaperMode : false;
+        enterAsSpace = s.enterAsSpace !== undefined ? s.enterAsSpace : true;
+        darkMode = s.darkMode !== undefined ? s.darkMode : false;
+        highlightEnabled = s.highlightEnabled !== undefined ? s.highlightEnabled : true;
+        backspaceEnabled = s.backspaceEnabled !== undefined ? s.backspaceEnabled : true;
+        scrollEnabled = s.scrollEnabled !== undefined ? s.scrollEnabled : true;
+        wordDivisor = s.wordDivisor || 5;
+      }
+    } catch (e) {}
+
+    document.querySelectorAll('#durationGroup .btn-choice').forEach(btn => {
+      btn.classList.toggle('active', parseInt(btn.dataset.min) === durationMinutes);
+    });
+    document.querySelectorAll('#wordDivisorGroup .btn-choice').forEach(btn => {
+      btn.classList.toggle('active', parseInt(btn.dataset.div) === wordDivisor);
+    });
+    document.getElementById('paperModeToggle').checked = paperMode;
+    document.getElementById('upperPassageSidebarToggle').checked = showUpperInPaperMode;
+    document.getElementById('upperPassageBannerToggle').checked = showUpperInPaperMode;
+    document.getElementById('enterSpaceToggle').checked = enterAsSpace;
+    document.getElementById('darkModeToggle').checked = darkMode;
+    document.getElementById('highlightToggle').checked = highlightEnabled;
+    document.getElementById('backspaceToggle').checked = backspaceEnabled;
+    document.getElementById('scrollToggle').checked = scrollEnabled;
+    applyVisualSettings();
+  }
+
+  function saveSettings() {
+    try {
+      localStorage.setItem(STORAGE_SETTINGS_KEY, JSON.stringify({
+        durationMinutes,
+        paperMode,
+        showUpperInPaperMode,
+        enterAsSpace,
+        darkMode,
+        highlightEnabled,
+        backspaceEnabled,
+        scrollEnabled,
+        wordDivisor
+      }));
+    } catch (e) {}
+    applyVisualSettings();
+  }
+
+  function applyVisualSettings() {
+    const shouldHideUpper = paperMode && !showUpperInPaperMode;
+    typingWorkspace.classList.toggle('paper-mode', paperMode);
+    typingWorkspace.classList.toggle('hide-upper', shouldHideUpper);
+
+    document.getElementById('upperPassageSidebarRow').style.display = paperMode ? 'flex' : 'none';
+    document.getElementById('upperPassageSidebarToggle').checked = showUpperInPaperMode;
+    document.getElementById('upperPassageBannerToggle').checked = showUpperInPaperMode;
+    document.getElementById('upperPassageSidebarLabel').textContent = showUpperInPaperMode ? 'ON' : 'OFF';
+    document.getElementById('upperPassageBannerLabel').textContent = showUpperInPaperMode ? 'ON' : 'OFF';
+
+    document.getElementById('paperBannerText').textContent = showUpperInPaperMode
+      ? 'PAPER-TO-SCREEN MODE ACTIVE: Upper passage is temporarily ON for checking.'
+      : 'PAPER-TO-SCREEN MODE ACTIVE: Upper passage is hidden so you type strictly from your printed A4 sheet.';
+
+    document.body.classList.toggle('dark-mode', darkMode);
+    referenceBox.classList.toggle('highlight-on', highlightEnabled);
+    referenceBox.classList.toggle('no-scroll', !scrollEnabled);
+
+    document.getElementById('paperModeLabel').textContent = paperMode ? 'ON' : 'OFF';
+    document.getElementById('enterSpaceLabel').textContent = enterAsSpace ? 'ON' : 'OFF';
+    document.getElementById('darkLabel').textContent = darkMode ? 'ON' : 'OFF';
+    document.getElementById('highlightLabel').textContent = highlightEnabled ? 'ON' : 'OFF';
+    document.getElementById('bsLabel').textContent = backspaceEnabled ? 'ON' : 'OFF';
+    document.getElementById('scrollLabel').textContent = scrollEnabled ? 'ON' : 'OFF';
+    document.getElementById('noteDiv').textContent = wordDivisor;
+
+    paneRuleBadge.textContent = `Highlight: ${highlightEnabled ? 'ON' : 'OFF'} | Backspace: ${backspaceEnabled ? 'ON' : 'OFF'} | Enter=Space: ${enterAsSpace ? 'ON' : 'OFF'} | ${wordDivisor} Chars = 1 Word`;
+  }
+
+  function setShowUpperInPaperMode(value) {
+    showUpperInPaperMode = value;
+    saveSettings();
+    if (!shouldHideUpperNow()) {
+      const endsWithSpace = typingInput.value.endsWith(' ');
+      const rawParts = typingInput.value.length === 0 ? [] : typingInput.value.split(' ');
+      const completedCount = endsWithSpace ? rawParts.length - 1 : Math.max(0, rawParts.length - 1);
+      lastScrolledWordIndex = -1;
+      updateWordHighlightsIncremental(rawParts, completedCount);
+    }
+  }
+
+  function shouldHideUpperNow() {
+    return paperMode && !showUpperInPaperMode;
+  }
+
+  function buildReferenceDOM() {
+    const frag = document.createDocumentFragment();
+    referenceSpans = new Array(referenceWords.length);
+
+    for (let i = 0; i < referenceWords.length; i++) {
+      const span = document.createElement('span');
+      span.className = i === 0 ? 'word-span word-current' : 'word-span';
+      span.textContent = referenceWords[i];
+      referenceSpans[i] = span;
+      frag.appendChild(span);
+      frag.appendChild(document.createTextNode(' '));
+    }
+
+    referenceBox.innerHTML = '';
+    referenceBox.appendChild(frag);
+    lastRenderedCompletedCount = 0;
+    lastScrolledWordIndex = 0;
+  }
+
+  function setupTest() {
+    clearInterval(timerInterval);
+    isRunning = false;
+    isFinished = false;
+    timeLeftSeconds = durationMinutes * 60;
+    timerDisplay.textContent = formatTime(timeLeftSeconds);
+
+    const rawText = customTextArea.value.trim().replace(/\s+/g, ' ');
+    if (!rawText) {
+      alert('Please enter or paste a custom passage before starting.');
+      return;
+    }
+
+    referenceWords = rawText.split(' ');
+    referenceFullString = referenceWords.join(' ');
+    targetCharsDisplay.textContent = referenceFullString.length;
+    wordCountDisplay.textContent = `0/${referenceWords.length}`;
+
+    buildReferenceDOM();
+    referenceBox.scrollTop = 0;
+
+    typingInput.value = '';
+    typingInput.disabled = false;
+    typingStatusBadge.textContent = 'Ready — Start typing to begin timer';
+    typingStatusBadge.style.color = 'var(--win-accent)';
+
+    netWpmDisplay.textContent = '0';
+    grossWpmDisplay.textContent = '0';
+    accuracyDisplay.textContent = '100%';
+    errorsDisplay.textContent = '0';
+    penaltyDisplay.textContent = '0';
+    charsDisplay.textContent = '0';
+    progressDisplay.textContent = '0%';
+    progressBar.style.width = '0%';
+  }
+
+  function updateWordHighlightsIncremental(typedWords, currentWordIndex) {
+    const totalSpans = referenceSpans.length;
+    if (totalSpans === 0) return;
+
+    const startIdx = Math.max(0, Math.min(lastRenderedCompletedCount, currentWordIndex) - 1);
+    const endIdx = Math.min(totalSpans - 1, Math.max(lastRenderedCompletedCount, currentWordIndex) + 1);
+
+    for (let i = startIdx; i <= endIdx; i++) {
+      let desiredClass = 'word-span';
+      if (i < currentWordIndex) {
+        desiredClass = (typedWords[i] === referenceWords[i])
+          ? 'word-span word-correct'
+          : 'word-span word-wrong';
+      } else if (i === currentWordIndex) {
+        desiredClass = 'word-span word-current';
+      }
+      if (referenceSpans[i].className !== desiredClass) {
+        referenceSpans[i].className = desiredClass;
+      }
+    }
+
+    lastRenderedCompletedCount = currentWordIndex;
+
+    if (scrollEnabled && !shouldHideUpperNow() && currentWordIndex !== lastScrolledWordIndex && currentWordIndex < totalSpans) {
+      lastScrolledWordIndex = currentWordIndex;
+      const activeEl = referenceSpans[currentWordIndex];
+      if (activeEl) {
+        const boxTop = referenceBox.scrollTop;
+        const boxHeight = referenceBox.clientHeight;
+        const elTop = activeEl.offsetTop - referenceBox.offsetTop;
+        const elHeight = activeEl.offsetHeight;
+
+        if (elTop + elHeight > boxTop + boxHeight - 28 || elTop < boxTop + 12) {
+          referenceBox.scrollTop = Math.max(0, elTop - Math.floor(boxHeight / 3));
+        }
+      }
+    }
+  }
+
+  function startTimer() {
+    if (isRunning) return;
+    isRunning = true;
+    typingStatusBadge.textContent = 'TEST IN PROGRESS...';
+    typingStatusBadge.style.color = '#d13438';
+
+    timerInterval = setInterval(() => {
+      timeLeftSeconds--;
+      timerDisplay.textContent = formatTime(timeLeftSeconds);
+      calculateLiveMetrics();
+
+      if (timeLeftSeconds <= 0) {
+        finishTest();
+      }
+    }, 1000);
+  }
+
+  function analyzeMistakes(refText, typedText) {
+    const refWordsArr = refText.split(' ');
+    const typedWordsArr = typedText.length === 0 ? [] : typedText.split(' ');
+    const keyMistakes = {};
+    const htmlChunks = [];
+
+    function recordKeyError(expectedChar) {
+      if (!expectedChar) return;
+      const label = expectedChar === ' ' ? 'Space' : expectedChar;
+      keyMistakes[label] = (keyMistakes[label] || 0) + 1;
+    }
+
+    const totalCompareWords = typedWordsArr.length;
+
+    for (let w = 0; w < totalCompareWords; w++) {
+      const expWord = refWordsArr[w] || '';
+      const actWord = typedWordsArr[w] || '';
+
+      if (w > 0) {
+        if (w <= refWordsArr.length - 1) {
+          htmlChunks.push(' ');
+        } else {
+          recordKeyError('Space');
+          htmlChunks.push('<span class="char-err" title="Extra space">␣</span>');
+        }
+      }
+
+      if (expWord === actWord) {
+        htmlChunks.push(`<span class="char-ok">${escapeHtml(actWord)}</span>`);
+      } else {
+        const maxLen = Math.max(expWord.length, actWord.length);
+        for (let c = 0; c < maxLen; c++) {
+          const expCh = expWord[c];
+          const actCh = actWord[c];
+
+          if (expCh !== undefined && actCh !== undefined) {
+            if (expCh === actCh) {
+              htmlChunks.push(`<span class="char-ok">${escapeHtml(actCh)}</span>`);
+            } else {
+              recordKeyError(expCh);
+              htmlChunks.push(`<span class="char-err" title="Expected: '${escapeHtml(expCh)}' | You typed: '${escapeHtml(actCh)}'">${escapeHtml(actCh)}</span>`);
+            }
+          } else if (expCh !== undefined && actCh === undefined) {
+            recordKeyError(expCh);
+            htmlChunks.push(`<span class="char-missing" title="Missed character: '${escapeHtml(expCh)}'">[${escapeHtml(expCh)}]</span>`);
+          } else if (expCh === undefined && actCh !== undefined) {
+            recordKeyError(actCh);
+            htmlChunks.push(`<span class="char-err" title="Extra wrong character: '${escapeHtml(actCh)}'">${escapeHtml(actCh)}</span>`);
+          }
+        }
+      }
+    }
+
+    const sortedMistakes = Object.entries(keyMistakes).sort((a, b) => b[1] - a[1]);
+
+    return {
+      reviewHtml: htmlChunks.join(''),
+      sortedMistakes
+    };
+  }
+
+  function calculateLiveMetrics() {
+    const typedRaw = typingInput.value;
+    const totalTypedCharsWithSpace = typedRaw.length;
+    charsDisplay.textContent = totalTypedCharsWithSpace;
+
+    const totalTargetChars = referenceFullString.length;
+    const pct = totalTargetChars > 0 ? Math.min(100, Math.round((totalTypedCharsWithSpace / totalTargetChars) * 100)) : 0;
+    progressDisplay.textContent = pct + '%';
+    progressBar.style.width = pct + '%';
+
+    const endsWithSpace = typedRaw.endsWith(' ');
+    const rawParts = typedRaw.length === 0 ? [] : typedRaw.split(' ');
+    const completedCount = endsWithSpace ? rawParts.length - 1 : Math.max(0, rawParts.length - 1);
+
+    wordCountDisplay.textContent = `${Math.min(completedCount, referenceWords.length)}/${referenceWords.length}`;
+    updateWordHighlightsIncremental(rawParts, completedCount);
+
+    let errorWords = 0;
+    let errorChars = 0;
+    const compareLimit = Math.min(completedCount, referenceWords.length);
+
+    for (let i = 0; i < compareLimit; i++) {
+      const expected = referenceWords[i];
+      const actual = rawParts[i] || '';
+      if (expected !== actual) {
+        errorWords++;
+        const maxLen = Math.max(expected.length, actual.length);
+        for (let c = 0; c < maxLen; c++) {
+          if (expected[c] !== actual[c]) errorChars++;
+        }
+      }
+    }
+
+    if (completedCount > referenceWords.length) {
+      for (let i = referenceWords.length; i < completedCount; i++) {
+        errorWords++;
+        errorChars += (rawParts[i] || '').length + 1;
+      }
+    }
+
+    const elapsedSeconds = Math.max(1, (durationMinutes * 60) - timeLeftSeconds);
+    const elapsedMinutes = elapsedSeconds / 60;
+
+    const grossWords = totalTypedCharsWithSpace / wordDivisor;
+    const grossWpm = grossWords / elapsedMinutes;
+
+    const correctChars = Math.max(0, totalTypedCharsWithSpace - errorChars);
+    const accuracy = totalTypedCharsWithSpace > 0
+      ? Math.max(0, (correctChars / totalTypedCharsWithSpace) * 100)
+      : 100;
+
+    const allowedErrors = Math.floor(grossWords * 0.05);
+    const excessErrors = Math.max(0, errorWords - allowedErrors);
+    const penaltyWords = excessErrors * 10;
+
+    const netWords = Math.max(0, grossWords - penaltyWords);
+    const netWpm = netWords / elapsedMinutes;
+
+    grossWpmDisplay.textContent = Math.round(grossWpm);
+    netWpmDisplay.textContent = Math.round(netWpm);
+    accuracyDisplay.textContent = accuracy.toFixed(1) + '%';
+    errorsDisplay.textContent = errorWords;
+    penaltyDisplay.textContent = penaltyWords;
+
+    return {
+      totalTypedCharsWithSpace,
+      grossWpm: Math.round(grossWpm),
+      netWpm: Math.round(netWpm),
+      accuracy: parseFloat(accuracy.toFixed(1)),
+      errorWords,
+      allowedErrors,
+      excessErrors,
+      penaltyWords,
+      elapsedSeconds
+    };
+  }
+
+  function finishTest() {
+    if (isFinished) return;
+    isFinished = true;
+    isRunning = false;
+    clearInterval(timerInterval);
+    typingInput.disabled = true;
+    typingStatusBadge.textContent = 'TEST COMPLETED';
+    typingStatusBadge.style.color = '#107c10';
+
+    const stats = calculateLiveMetrics();
+    const actualMinutes = timeLeftSeconds <= 0 ? durationMinutes : Math.max(0.1, stats.elapsedSeconds / 60);
+    const grossWords = stats.totalTypedCharsWithSpace / wordDivisor;
+    const grossWpm = Math.round(grossWords / actualMinutes);
+    const allowedErrors = Math.floor(grossWords * 0.05);
+    const excessErrors = Math.max(0, stats.errorWords - allowedErrors);
+    const penaltyWords = excessErrors * 10;
+    const netWpm = Math.round(Math.max(0, grossWords - penaltyWords) / actualMinutes);
+    const passed = netWpm >= 35 && stats.accuracy >= 95;
+
+    const typedFullText = typingInput.value;
+    const mistakeReport = analyzeMistakes(referenceFullString, typedFullText);
+
+    const record = {
+      id: Date.now(),
+      date: new Date().toLocaleString(),
+      mode: paperMode ? 'Paper-to-Screen' : 'Screen-to-Screen',
+      duration: durationMinutes + ' Min',
+      divisor: wordDivisor + ' Chars/Word',
+      backspace: backspaceEnabled ? 'ON' : 'OFF',
+      charsWithSpace: stats.totalTypedCharsWithSpace,
+      grossWpm,
+      netWpm,
+      accuracy: stats.accuracy + '%',
+      errors: stats.errorWords,
+      allowedErrors,
+      excessErrors,
+      penaltyWords,
+      status: passed ? 'QUALIFIED' : 'NOT QUALIFIED',
+      referenceText: referenceFullString,
+      typedText: typedFullText,
+      sortedMistakes: mistakeReport.sortedMistakes
+    };
+
+    saveHistoryRecord(record);
+    showResultModal(record, false, mistakeReport.reviewHtml);
+  }
+
+  function showResultModal(rec, fromHistory, precomputedHtml) {
+    document.getElementById('resultModalTitle').textContent = fromHistory
+      ? `SAVED TEST REVIEW — ${rec.date}`
+      : 'BSF HCM TYPING TEST RESULT & MISTAKE REPORT';
+
+    const body = document.getElementById('resultModalBody');
+    const isPass = rec.status === 'QUALIFIED';
+
+    let keyMistakeHtml = '';
+    if (rec.sortedMistakes && rec.sortedMistakes.length > 0) {
+      keyMistakeHtml = rec.sortedMistakes.map(([keyLabel, count]) => {
+        const displayKey = keyLabel === 'Space' ? 'Space' : `'${escapeHtml(keyLabel)}'`;
+        return `<span class="key-chip">${displayKey} - ${count} TIME${count > 1 ? 'S' : ''}</span>`;
+      }).join('');
+    } else {
+      keyMistakeHtml = `<span style="color:var(--correct-text); font-weight:700;">0 Key Mistakes! Perfect Accuracy.</span>`;
+    }
+
+    const paragraphHtml = precomputedHtml || analyzeMistakes(rec.referenceText || '', rec.typedText || '').reviewHtml;
+
+    body.innerHTML = `
+      <div class="verdict-banner ${isPass ? 'verdict-pass' : 'verdict-fail'}">
+        BSF HCM SKILL TEST RESULT: ${rec.status} (Required: 35 Net WPM & ≥95% Accuracy)
+      </div>
+      <div class="result-grid">
+        <div class="res-card">
+          <div class="big">${rec.netWpm} WPM</div>
+          <div class="lbl">Net Typing Speed</div>
+        </div>
+        <div class="res-card">
+          <div class="big">${rec.grossWpm} WPM</div>
+          <div class="lbl">Gross Speed (${rec.divisor})</div>
+        </div>
+        <div class="res-card">
+          <div class="big">${rec.accuracy}</div>
+          <div class="lbl">Accuracy</div>
+        </div>
+        <div class="res-card">
+          <div class="big">${rec.charsWithSpace}</div>
+          <div class="lbl">Total Characters (With Space)</div>
+        </div>
+        <div class="res-card">
+          <div class="big">${rec.errors}</div>
+          <div class="lbl">Wrong Words (Allowed: ${rec.allowedErrors ?? 0})</div>
+        </div>
+        <div class="res-card">
+          <div class="big">-${rec.penaltyWords}</div>
+          <div class="lbl">Penalty Words (Excess: ${rec.excessErrors ?? 0} × 10)</div>
+        </div>
+      </div>
+
+      <div class="key-mistake-section">
+        <div class="section-heading">Key-by-Key Mistake Count (Which Key & How Many Times Wrong)</div>
+        <div class="key-chips">${keyMistakeHtml}</div>
+      </div>
+
+      <div class="key-mistake-section" style="margin-bottom:10px;">
+        <div class="section-heading">
+          Full Typed Paragraph Review
+          <span style="font-weight:400; font-size:11px; text-transform:none; float:right;">
+            (<span class="char-ok">Green</span> = Correct | <span class="char-err">Red</span> = Wrong Char | <span class="char-missing">[Yellow]</span> = Missed Char)
+          </span>
+        </div>
+        <div class="review-paragraph-box">${paragraphHtml || 'No text typed.'}</div>
+      </div>
+
+      <div class="rule-note">
+        <strong>Settings Used:</strong> Mode: ${rec.mode || 'Screen-to-Screen'} | Duration: ${rec.duration} | Backspace: ${rec.backspace} | Word Rule: ${rec.divisor} (with space).
+      </div>
+    `;
+    document.getElementById('resultModal').style.display = 'flex';
+  }
+
+  function saveHistoryRecord(rec) {
+    let list = [];
+    try {
+      list = JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY) || localStorage.getItem('bsf_typing_history_v5') || localStorage.getItem('bsf_typing_history_v4')) || [];
+    } catch (e) {}
+    list.unshift(rec);
+    if (list.length > 100) list = list.slice(0, 100);
+    try {
+      localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(list));
+    } catch (e) {
+      list = list.slice(0, 25);
+      localStorage.setItem(STORAGE_HISTORY_KEY, JSON.stringify(list));
+    }
+    updateHistoryCount();
+  }
+
+  function updateHistoryCount() {
+    try {
+      const list = JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY) || localStorage.getItem('bsf_typing_history_v5') || localStorage.getItem('bsf_typing_history_v4')) || [];
+      savedCount.textContent = list.length;
+    } catch (e) {
+      savedCount.textContent = '0';
+    }
+  }
+
+  function renderHistoryTable() {
+    const container = document.getElementById('historyTableContainer');
+    let list = [];
+    try {
+      list = JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY) || localStorage.getItem('bsf_typing_history_v5') || localStorage.getItem('bsf_typing_history_v4')) || [];
+    } catch (e) {}
+
+    if (list.length === 0) {
+      container.innerHTML = '<p style="color:var(--text-muted); padding:10px 0;">No typing tests recorded in this browser yet.</p>';
+      return;
+    }
+
+    let rows = list.map((item, idx) => `
+      <tr>
+        <td>${item.date}</td>
+        <td>${item.mode || 'Screen'}</td>
+        <td>${item.duration}</td>
+        <td>${item.charsWithSpace}</td>
+        <td><strong>${item.netWpm}</strong> (${item.grossWpm})</td>
+        <td>${item.accuracy}</td>
+        <td>${item.errors} (-${item.penaltyWords}w)</td>
+        <td style="font-weight:700; color:${item.status === 'QUALIFIED' ? 'var(--correct-text)' : 'var(--error-text)'}">${item.status}</td>
+        <td><button class="view-detail-btn" onclick="openSavedReview(${idx})">View Full Mistake</button></td>
+      </tr>
+    `).join('');
+
+    container.innerHTML = `
+      <table class="history-table">
+        <thead>
+          <tr>
+            <th>Date & Time</th>
+            <th>Mode</th>
+            <th>Time</th>
+            <th>Chars+Space</th>
+            <th>Net (Gross)</th>
+            <th>Acc.</th>
+            <th>Errors</th>
+            <th>Result</th>
+            <th>Paragraph & Keys</th>
+          </tr>
+        </thead>
+        <tbody>${rows}</tbody>
+      </table>
+    `;
+  }
+
+  window.openSavedReview = function(index) {
+    try {
+      const list = JSON.parse(localStorage.getItem(STORAGE_HISTORY_KEY) || localStorage.getItem('bsf_typing_history_v5') || localStorage.getItem('bsf_typing_history_v4')) || [];
+      if (list[index]) {
+        showResultModal(list[index], true, null);
+      }
+    } catch (e) {}
+  };
+
+  function closeModal(id) {
+    document.getElementById(id).style.display = 'none';
+  }
+
+  function formatTime(sec) {
+    const m = Math.floor(sec / 60);
+    const s = sec % 60;
+    return `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+  }
+
+  function escapeHtml(str) {
+    return String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  }
+
+  // Keyboard & Mouse Rules (BSF HCM Exam: Enter converts into Space when Enter Key = Space is ON)
+  typingInput.addEventListener('keydown', (e) => {
+    if (!backspaceEnabled && (e.key === 'Backspace' || e.key === 'Delete')) {
+      e.preventDefault();
+      return;
+    }
+    if (e.key === 'Tab') {
+      e.preventDefault();
+      return;
+    }
+    if (e.key === 'Enter' && enterAsSpace) {
+      e.preventDefault();
+      if (isFinished) return;
+      const start = typingInput.selectionStart;
+      const end = typingInput.selectionEnd;
+      const val = typingInput.value;
+      typingInput.value = val.slice(0, start) + ' ' + val.slice(end);
+      typingInput.selectionStart = typingInput.selectionEnd = start + 1;
+      typingInput.dispatchEvent(new Event('input', { bubbles: true }));
+    }
+  });
+
+  referenceBox.addEventListener('wheel', (e) => {
+    if (!scrollEnabled) {
+      e.preventDefault();
+    }
+  }, { passive: false });
+
+  typingInput.addEventListener('paste', (e) => e.preventDefault());
+
+  typingInput.addEventListener('input', () => {
+    if (isFinished) return;
+
+    if (enterAsSpace && /[\r\n]/.test(typingInput.value)) {
+      const pos = typingInput.selectionStart;
+      typingInput.value = typingInput.value.replace(/\r\n|\r|\n/g, ' ');
+      typingInput.selectionStart = typingInput.selectionEnd = pos;
+    }
+
+    if (!isRunning && typingInput.value.length > 0) {
+      startTimer();
+    }
+
+    if (!liveUpdateScheduled) {
+      liveUpdateScheduled = true;
+      requestAnimationFrame(() => {
+        liveUpdateScheduled = false;
+        if (isFinished) return;
+        calculateLiveMetrics();
+        if (referenceFullString.length > 0 && typingInput.value.length >= referenceFullString.length) {
+          finishTest();
+        }
+      });
+    }
+  });
+
+  // Duration Buttons
+  document.querySelectorAll('#durationGroup .btn-choice').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#durationGroup .btn-choice').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      durationMinutes = parseInt(btn.dataset.min);
+      saveSettings();
+      setupTest();
+    });
+  });
+
+  // Word Divisor Buttons
+  document.querySelectorAll('#wordDivisorGroup .btn-choice').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#wordDivisorGroup .btn-choice').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      wordDivisor = parseInt(btn.dataset.div);
+      saveSettings();
+      if (!isRunning) setupTest();
+      else calculateLiveMetrics();
+    });
+  });
+
+  // Switches
+  document.getElementById('paperModeToggle').addEventListener('change', (e) => {
+    paperMode = e.target.checked;
+    if (paperMode) {
+      showUpperInPaperMode = false;
+    }
+    saveSettings();
+  });
+
+  document.getElementById('upperPassageSidebarToggle').addEventListener('change', (e) => {
+    setShowUpperInPaperMode(e.target.checked);
+    typingInput.focus();
+  });
+
+  document.getElementById('upperPassageBannerToggle').addEventListener('change', (e) => {
+    setShowUpperInPaperMode(e.target.checked);
+    typingInput.focus();
+  });
+
+  document.getElementById('enterSpaceToggle').addEventListener('change', (e) => {
+    enterAsSpace = e.target.checked;
+    saveSettings();
+  });
+
+  document.getElementById('darkModeToggle').addEventListener('change', (e) => {
+    darkMode = e.target.checked;
+    saveSettings();
+  });
+
+  document.getElementById('highlightToggle').addEventListener('change', (e) => {
+    highlightEnabled = e.target.checked;
+    saveSettings();
+  });
+
+  document.getElementById('backspaceToggle').addEventListener('change', (e) => {
+    backspaceEnabled = e.target.checked;
+    saveSettings();
+  });
+
+  document.getElementById('scrollToggle').addEventListener('change', (e) => {
+    scrollEnabled = e.target.checked;
+    saveSettings();
+  });
+
+  // Saved Passages Library Functions
+  function getSavedPassages() {
+    try {
+      return JSON.parse(localStorage.getItem(STORAGE_SAVED_PASSAGES_KEY)) || [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function renderSavedPassages() {
+    const list = getSavedPassages();
+    const countEl = document.getElementById('savedPassageCount');
+    const container = document.getElementById('savedPassagesList');
+    if (countEl) countEl.textContent = list.length;
+    if (!container) return;
+
+    if (list.length === 0) {
+      container.innerHTML = '<div style="font-size:10.5px; color:var(--text-muted); padding:3px 2px;">No saved passages yet. Paste text above and click <strong>Save Text</strong>.</div>';
+      return;
+    }
+
+    container.innerHTML = list.map((item, idx) => {
+      const charLen = item.text.replace(/\s+/g, ' ').length;
+      const wordLen = Math.round(charLen / 5);
+      return `
+        <div class="saved-passage-item">
+          <span class="saved-passage-title" onclick="loadSavedPassage(${idx})" title="${escapeHtml(item.text.slice(0, 180))}...">
+            ${idx + 1}. ${escapeHtml(item.title)} (${wordLen}w)
+          </span>
+          <button class="saved-passage-del" onclick="deleteSavedPassage(${idx})" title="Delete saved passage">&times;</button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  window.loadSavedPassage = function(index) {
+    const list = getSavedPassages();
+    if (!list[index]) return;
+    customTextArea.value = list[index].text;
+    localStorage.setItem(STORAGE_TEXT_KEY, customTextArea.value);
+    setupTest();
+    typingInput.focus();
+  };
+
+  window.deleteSavedPassage = function(index) {
+    const list = getSavedPassages();
+    if (!list[index]) return;
+    if (!confirm(`Delete saved passage "${list[index].title}"?`)) return;
+    list.splice(index, 1);
+    localStorage.setItem(STORAGE_SAVED_PASSAGES_KEY, JSON.stringify(list));
+    renderSavedPassages();
+  };
+
+  // Clean / Reset Upper Passage Area
+  function clearUpperPassageArea() {
+    clearInterval(timerInterval);
+    isRunning = false;
+    isFinished = false;
+    timeLeftSeconds = durationMinutes * 60;
+    timerDisplay.textContent = formatTime(timeLeftSeconds);
+
+    referenceWords = [];
+    referenceSpans = [];
+    referenceFullString = '';
+    lastRenderedCompletedCount = -1;
+    lastScrolledWordIndex = -1;
+
+    referenceBox.innerHTML = '<span style="color:var(--text-muted); font-size:14px;">Upper passage area cleared. Paste a passage on the left and click "Load & Start Fresh Test" or select a Saved Passage.</span>';
+    referenceBox.scrollTop = 0;
+
+    typingInput.value = '';
+    typingInput.disabled = false;
+    typingStatusBadge.textContent = 'Upper passage cleared — Load a passage to start';
+    typingStatusBadge.style.color = 'var(--text-muted)';
+
+    targetCharsDisplay.textContent = '0';
+    wordCountDisplay.textContent = '0/0';
+    netWpmDisplay.textContent = '0';
+    grossWpmDisplay.textContent = '0';
+    accuracyDisplay.textContent = '100%';
+    errorsDisplay.textContent = '0';
+    penaltyDisplay.textContent = '0';
+    charsDisplay.textContent = '0';
+    progressDisplay.textContent = '0%';
+    progressBar.style.width = '0%';
+  }
+
+  document.getElementById('clearUpperPassageBtn').addEventListener('click', () => {
+    clearUpperPassageArea();
+  });
+
+  document.getElementById('clearCustomTextBtn').addEventListener('click', () => {
+    customTextArea.value = '';
+    customTextArea.focus();
+  });
+
+  // Action Buttons
+  document.getElementById('saveTextBtn').addEventListener('click', () => {
+    const raw = customTextArea.value.trim();
+    if (!raw) {
+      alert('Please paste or type a passage first before saving.');
+      return;
+    }
+    localStorage.setItem(STORAGE_TEXT_KEY, raw);
+
+    const cleanWords = raw.replace(/\s+/g, ' ').split(' ');
+    const defaultTitle = cleanWords.slice(0, 6).join(' ') + (cleanWords.length > 6 ? '...' : '');
+    const customTitle = prompt('Enter a name for this saved passage:', defaultTitle);
+    if (customTitle === null) return;
+
+    const finalTitle = customTitle.trim() || defaultTitle;
+    const list = getSavedPassages();
+    list.unshift({
+      id: Date.now(),
+      title: finalTitle,
+      text: raw,
+      savedAt: new Date().toLocaleDateString()
+    });
+    localStorage.setItem(STORAGE_SAVED_PASSAGES_KEY, JSON.stringify(list));
+    renderSavedPassages();
+    alert(`Passage "${finalTitle}" saved for future use!`);
+  });
+
+  document.getElementById('loadCustomBtn').addEventListener('click', () => {
+    localStorage.setItem(STORAGE_TEXT_KEY, customTextArea.value);
+    setupTest();
+    typingInput.focus();
+  });
+
+  document.getElementById('resetTestBtn').addEventListener('click', () => {
+    setupTest();
+    typingInput.focus();
+  });
+
+  document.getElementById('finishEarlyBtn').addEventListener('click', () => {
+    if (typingInput.value.trim().length === 0) {
+      alert('Type at least a few words before submitting.');
+      return;
+    }
+    finishTest();
+  });
+
+  document.getElementById('openHistoryBtn').addEventListener('click', () => {
+    renderHistoryTable();
+    document.getElementById('historyModal').style.display = 'flex';
+  });
+
+  document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+    if (confirm('Delete all locally saved typing history?')) {
+      localStorage.removeItem(STORAGE_HISTORY_KEY);
+      localStorage.removeItem('bsf_typing_history_v5');
+      localStorage.removeItem('bsf_typing_history_v4');
+      updateHistoryCount();
+      renderHistoryTable();
+    }
+  });
+
+  init();
+</script>
+</body>
+</html>
